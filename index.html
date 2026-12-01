@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Saved Gems</title>
+<link rel="icon" type="image/svg+xml" href="writingStyleLogo.svg">
+  <!-- Handwritten & Monospace Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Kalam:wght@400;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       HAND-DRAWN / SKETCHBOOK DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --paper-bg: #fdfbf7;
+      --paper-card: #ffffff;
+      --paper-drawer: #fffdf5;
+      --ink: #1e1e24;
+      --ink-muted: #575766;
+      --dot-color: rgba(30, 30, 36, 0.14);
+
+      /* Highlighter Pastel Markers */
+      --hl-yellow: #fff07c;
+      --hl-mint: #b8f2d0;
+      --hl-coral: #ffb5a7;
+      --hl-sky: #bde0fe;
+      --hl-lavender: #e2cfea;
+      --hl-peach: #ffd6a5;
+
+      /* Organic Wobbly Sketch Borders */
+      --wobbly-banner: 255px 15px 225px 15px / 15px 225px 15px 255px;
+      --wobbly-btn: 18px 225px 15px 255px / 225px 15px 255px 18px;
+      --wobbly-pill: 95px 14px 85px 12px / 14px 85px 12px 95px;
+      --wobbly-modal: 28px 255px 22px 245px / 255px 22px 245px 28px;
+      --wobbly-input: 12px 240px 10px 250px / 240px 12px 250px 10px;
+
+      --border-ink: 2.5px solid var(--ink);
+      --shadow-ink: 4px 4px 0px var(--ink);
+      --shadow-ink-sm: 2.5px 2.5px 0px var(--ink);
+
+      --font-hand-title: 'Kalam', cursive, sans-serif;
+      --font-hand-body: 'Patrick Hand', cursive, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background-color: var(--paper-bg);
+      /* Sketchbook dot-grid background */
+      background-image: radial-gradient(var(--dot-color) 1.35px, transparent 1.35px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      font-family: var(--font-hand-body);
+      font-size: 18px;
+      line-height: 1.45;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* ==========================================================================
+       LAYOUT SHELL
+       ========================================================================== */
+    .sketchbook-shell {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* ==========================================================================
+       MINIMALIST TOP HEADER & TOP-RIGHT '+' TRIGGER
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2.5px dashed rgba(30, 30, 36, 0.35);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--font-hand-title);
+      font-weight: 700;
+      font-size: clamp(1.65rem, 5vw, 2.25rem);
+      margin: 0;
+      letter-spacing: -0.01em;
+      line-height: 1.1;
+      position: relative;
+      display: inline-block;
+    }
+
+    /* Highlighter marker swipe behind title */
+    .brand-title::after {
+      content: "";
+      position: absolute;
+      left: -4px;
+      right: -6px;
+      bottom: 4px;
+      height: 12px;
+      background-color: var(--hl-yellow);
+      z-index: -1;
+      transform: rotate(-0.8deg);
+      border-radius: 40% 60% 50% 45%;
+    }
+
+    .count-doodle {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--hl-mint);
+      border: 2px solid var(--ink);
+      border-radius: var(--wobbly-pill);
+      padding: 2px 9px;
+      transform: rotate(2deg);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Hand-drawn icon & primary buttons */
+    .sketch-btn {
+      font-family: var(--font-hand-title);
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--ink);
+      background-color: var(--paper-card);
+      border: var(--border-ink);
+      border-radius: var(--wobbly-btn);
+      box-shadow: var(--shadow-ink-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 14px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    .sketch-btn:hover {
+      transform: translate(-1px, -1px) rotate(-0.6deg);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .sketch-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 0px 0px 0px var(--ink);
+    }
+
+    .btn-icon-only {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+    }
+
+    .btn-plus-primary {
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      background-color: var(--hl-yellow);
+      box-shadow: var(--shadow-ink);
+      transform: rotate(1.5deg);
+    }
+
+    .btn-plus-primary:hover {
+      background-color: #ffe84d;
+      transform: translate(-1px, -1px) rotate(-1.5deg);
+      box-shadow: 5px 5px 0px var(--ink);
+    }
+
+    /* ==========================================================================
+       COLLAPSIBLE SEARCH & DYNAMIC TAG FILTER BAR
+       ========================================================================== */
+    .search-drawer {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--paper-card);
+      border: var(--border-ink);
+      border-radius: var(--wobbly-input);
+      box-shadow: var(--shadow-ink-sm);
+      padding: 6px 12px;
+      animation: sketchFadeIn 0.18s ease;
+    }
+
+    .search-drawer.open {
+      display: flex;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-hand-body);
+      font-size: 1.15rem;
+      color: var(--ink);
+      min-width: 0;
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .kbd-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 1px 6px;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: var(--paper-bg);
+      color: var(--ink-muted);
+    }
+
+    .tag-filter-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tag-filter-strip:empty {
+      display: none;
+    }
+
+    .filter-pill {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border: 2px solid var(--ink);
+      border-radius: var(--wobbly-pill);
+      background: var(--paper-card);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+
+    .filter-pill:hover {
+      transform: translateY(-1px) rotate(-0.8deg);
+    }
+
+    .filter-pill.active {
+      background: var(--hl-yellow);
+      box-shadow: 2px 2px 0px var(--ink);
+      transform: rotate(0.8deg);
+    }
+
+    /* ==========================================================================
+       DISMISSIBLE FIRST-VISIT HINT NOTE
+       ========================================================================== */
+    .hint-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 14px;
+      background-color: var(--hl-sky);
+      border: 2px dashed var(--ink);
+      border-radius: var(--wobbly-banner);
+      font-size: 0.96rem;
+      transform: rotate(-0.35deg);
+    }
+
+    .hint-note.hidden {
+      display: none;
+    }
+
+    .hint-dismiss {
+      background: transparent;
+      border: none;
+      font-family: var(--font-hand-title);
+      font-weight: 700;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--ink);
+      padding: 2px 6px;
+    }
+
+    /* ==========================================================================
+       BOOKMARK BANNERS & DOUBLE-TAP DESCRIPTION DRAWER
+       ========================================================================== */
+    .vault-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bookmark-entry {
+      display: flex;
+      flex-direction: column;
+      animation: sketchFadeIn 0.2s ease;
+    }
+
+    @keyframes sketchFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Clean Uncluttered Horizontal Banner */
+    .bookmark-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      background-color: var(--paper-card);
+      border: var(--border-ink);
+      border-radius: var(--wobbly-banner);
+      box-shadow: var(--shadow-ink);
+      cursor: pointer;
+      user-select: none;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.15s ease;
+      /* Prevent browser double-tap-to-zoom delay on mobile touchscreens */
+      touch-action: manipulation;
+    }
+
+    .bookmark-banner:hover {
+      transform: translate(-1px, -2px) rotate(-0.25deg);
+      box-shadow: 5px 6px 0px var(--ink);
+    }
+
+    .bookmark-banner:active {
+      transform: translate(1px, 1px);
+    }
+
+    .bookmark-entry.expanded .bookmark-banner {
+      background-color: #fffef9;
+      box-shadow: 3px 3px 0px var(--ink);
+    }
+
+    .banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Hand-drawn Favicon Frame */
+    .favicon-frame {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border: 2px solid var(--ink);
+      border-radius: 50% 42% 48% 55% / 45% 55% 42% 50%;
+      background-color: var(--paper-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 5px;
+    }
+
+    .favicon-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .banner-title-wrap {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .banner-name {
+      font-family: var(--font-hand-title);
+      font-weight: 700;
+      font-size: 1.24rem;
+      color: var(--ink);
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .tag-sticker {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 1px 8px;
+      border: 1.8px solid var(--ink);
+      border-radius: var(--wobbly-pill);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      transform: rotate(-1deg);
+      white-space: nowrap;
+    }
+
+    .tag-GitHub { background-color: var(--hl-lavender); }
+    .tag-Tool { background-color: var(--hl-mint); }
+    .tag-Design { background-color: var(--hl-coral); }
+    .tag-Docs { background-color: var(--hl-sky); }
+    .tag-AI { background-color: var(--hl-yellow); }
+    .tag-Inspo { background-color: var(--hl-peach); }
+
+    /* Visit Button (isolated from double-tap banner logic) */
+    .btn-visit {
+      background-color: var(--hl-mint);
+      font-size: 0.98rem;
+      padding: 6px 13px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .btn-visit:hover {
+      background-color: #9be8bc;
+    }
+
+    /* Expandable Description Drawer (Revealed on Double-Click / Double-Tap) */
+    .description-drawer {
+      display: none;
+      margin: -6px 10px 0 14px;
+      padding: 16px 16px 12px;
+      background-color: var(--paper-drawer);
+      border: 2.5px solid var(--ink);
+      border-top: none;
+      border-radius: 0 0 22px 18px / 0 0 18px 22px;
+      box-shadow: 3px 4px 0px var(--ink);
+      position: relative;
+      z-index: 1;
+      animation: drawerUnfold 0.18s ease-out;
+    }
+
+    .bookmark-entry.expanded .description-drawer {
+      display: block;
+    }
+
+    @keyframes drawerUnfold {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .drawer-desc {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .drawer-desc.empty-desc {
+      font-style: italic;
+      color: var(--ink-muted);
+    }
+
+    .drawer-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1.5px dashed rgba(30, 30, 36, 0.35);
+    }
+
+    .drawer-url {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .drawer-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border: 2px solid var(--ink);
+      border-radius: var(--wobbly-pill);
+      background: var(--paper-card);
+      color: var(--ink);
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.12s ease;
+    }
+
+    .btn-mini:hover {
+      transform: translateY(-1px);
+      background: var(--hl-yellow);
+    }
+
+    .btn-mini.danger:hover {
+      background: var(--hl-coral);
+    }
+
+    /* Empty State Sketch */
+    .empty-sketch {
+      text-align: center;
+      padding: 42px 20px;
+      border: 2.5px dashed var(--ink);
+      border-radius: var(--wobbly-banner);
+      background: rgba(255, 255, 255, 0.65);
+    }
+
+    .empty-sketch h3 {
+      font-family: var(--font-hand-title);
+      font-size: 1.45rem;
+      margin: 8px 0 4px;
+    }
+
+    .empty-sketch p {
+      margin: 0;
+      color: var(--ink-muted);
+      font-size: 1.05rem;
+    }
+
+    /* ==========================================================================
+       HAND-DRAWN MODAL / TAB OVERLAY FOR ADDING & EDITING
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 30, 36, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      animation: fadeBackdrop 0.15s ease;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes fadeBackdrop {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .sketch-modal {
+      width: 100%;
+      max-width: 490px;
+      background-color: var(--paper-bg);
+      background-image: radial-gradient(var(--dot-color) 1.2px, transparent 1.2px);
+      background-size: 18px 18px;
+      border: 3px solid var(--ink);
+      border-radius: var(--wobbly-modal);
+      box-shadow: 7px 7px 0px var(--ink);
+      padding: 20px 22px;
+      position: relative;
+      animation: popModal 0.2s cubic-bezier(0.18, 0.89, 0.32, 1.2);
+    }
+
+    @keyframes popModal {
+      from { opacity: 0; transform: scale(0.94) rotate(-1deg); }
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed rgba(30, 30, 36, 0.35);
+    }
+
+    .modal-title {
+      font-family: var(--font-hand-title);
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .modal-form {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-label {
+      font-family: var(--font-hand-title);
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .autofill-status {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--ink);
+      background: var(--hl-sky);
+      padding: 1px 7px;
+      border-radius: 8px;
+      border: 1.5px solid var(--ink);
+      display: none;
+    }
+
+    .autofill-status.visible {
+      display: inline-block;
+    }
+
+    .sketch-input, .sketch-textarea {
+      width: 100%;
+      padding: 10px 13px;
+      background-color: var(--paper-card);
+      border: var(--border-ink);
+      border-radius: var(--wobbly-input);
+      font-family: var(--font-hand-body);
+      font-size: 1.1rem;
+      color: var(--ink);
+      outline: none;
+      transition: box-shadow 0.12s ease, background-color 0.12s ease;
+    }
+
+    .sketch-input.mono-url {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+    }
+
+    .sketch-input:focus, .sketch-textarea:focus {
+      box-shadow: 3px 3px 0px var(--ink);
+      background-color: #fffef7;
+    }
+
+    .sketch-textarea {
+      min-height: 82px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    /* Tag Selector Chips in Modal */
+    .tag-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag-option {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border: 2px solid var(--ink);
+      border-radius: var(--wobbly-pill);
+      background: var(--paper-card);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .tag-option:hover {
+      transform: translateY(-1px);
+    }
+
+    .tag-option.selected {
+      box-shadow: 2.5px 2.5px 0px var(--ink);
+      transform: rotate(-1deg);
+    }
+
+    .tag-option.selected[data-tag="GitHub"] { background: var(--hl-lavender); }
+    .tag-option.selected[data-tag="Tool"] { background: var(--hl-mint); }
+    .tag-option.selected[data-tag="Design"] { background: var(--hl-coral); }
+    .tag-option.selected[data-tag="Docs"] { background: var(--hl-sky); }
+    .tag-option.selected[data-tag="AI"] { background: var(--hl-yellow); }
+    .tag-option.selected[data-tag="Inspo"] { background: var(--hl-peach); }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .btn-save-gem {
+      background-color: var(--hl-yellow);
+      padding: 8px 20px;
+      font-size: 1.15rem;
+    }
+
+    /* ==========================================================================
+       SUBTLE FOOTER BACKUP UTILITY
+       ========================================================================== */
+    .sketch-footer {
+      margin-top: 24px;
+      padding-top: 14px;
+      border-top: 2px dashed rgba(30, 30, 36, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .text-link-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      text-decoration: underline wavy rgba(30, 30, 36, 0.45);
+      cursor: pointer;
+    }
+
+    .text-link-btn:hover {
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       HAND-DRAWN TOAST NOTIFICATION
+       ========================================================================== */
+    .sketch-toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--ink);
+      color: var(--hl-yellow);
+      font-family: var(--font-hand-title);
+      font-size: 1.05rem;
+      padding: 8px 18px;
+      border: 2px solid var(--hl-yellow);
+      border-radius: var(--wobbly-pill);
+      box-shadow: 4px 4px 0px rgba(30, 30, 36, 0.3);
+      z-index: 200;
+      transition: transform 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .sketch-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .bookmark-banner {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .favicon-frame {
+        width: 34px;
+        height: 34px;
+      }
+      .banner-name {
+        font-size: 1.12rem;
+      }
+      .btn-visit {
+        padding: 5px 10px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sketchbook-shell">
+    <!-- MINIMALIST HEADER -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <h1 class="brand-title">Saved Gems</h1>
+        <span class="count-doodle" id="totalCountBadge">0</span>
+      </div>
+
+      <div class="top-actions">
+        <!-- Subtle Search Toggle -->
+        <button
+          type="button"
+          class="sketch-btn btn-icon-only"
+          id="toggleSearchBtn"
+          aria-label="Search saved links"
+          title="Search (Press /)"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10.5" cy="10.5" r="6.8" />
+            <path d="M15.8 15.8L21 21" />
+          </svg>
+        </button>
+
+        <!-- Prominent Top-Right '+' Button -->
+        <button
+          type="button"
+          class="sketch-btn btn-plus-primary"
+          id="openAddModalBtn"
+          aria-label="Add new website or repository"
+          title="Save a new link"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1e1e24" stroke-width="3" stroke-linecap="round">
+            <path d="M12 4.5v15M4.5 12h15" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- COLLAPSIBLE SEARCH BAR -->
+    <div class="search-drawer" id="searchDrawer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#575766" stroke-width="2.3" stroke-linecap="round">
+        <circle cx="10.5" cy="10.5" r="6.5" />
+        <path d="M15.5 15.5L20.5 20.5" />
+      </svg>
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Filter by name, description, or tag..."
+        autocomplete="off"
+      />
+      <span class="kbd-badge">ESC</span>
+    </div>
+
+    <!-- DYNAMIC TAG FILTER PILLS -->
+    <div class="tag-filter-strip" id="tagFilterStrip" aria-label="Filter by category tag"></div>
+
+    <!-- DISMISSIBLE FIRST-VISIT HINT -->
+    <div class="hint-note" id="hintBanner">
+      <span>✏️ <strong>Tip:</strong> Double-tap (or double-click) any banner to unfold its description & notes.</span>
+      <button type="button" class="hint-dismiss" id="dismissHintBtn" aria-label="Dismiss tip">✕</button>
+    </div>
+
+    <!-- BOOKMARK BANNERS LIST -->
+    <main class="vault-list" id="vaultList" aria-live="polite"></main>
+
+    <!-- SUBTLE BACKUP FOOTER -->
+    <footer class="sketch-footer">
+      <span>Stored locally in your sketchbook</span>
+      <div class="footer-links">
+        <button type="button" class="text-link-btn" id="exportJsonBtn">Export JSON</button>
+        <span>·</span>
+        <button type="button" class="text-link-btn" id="importJsonBtn">Import JSON</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" hidden />
+      </div>
+    </footer>
+  </div>
+
+  <!-- ADD / EDIT MODAL OVERLAY -->
+  <div class="modal-backdrop" id="entryModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalHeading">
+    <div class="sketch-modal">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalHeading">Jot Down a New Gem</h2>
+        <button type="button" class="sketch-btn btn-icon-only" id="closeModalBtn" aria-label="Close modal" style="width:36px;height:36px;">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1e1e24" stroke-width="2.8" stroke-linecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      </div>
+
+      <form class="modal-form" id="bookmarkForm" novalidate>
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="urlInput" class="field-label">Website or GitHub Link *</label>
+            <span class="autofill-status" id="autofillStatus">✨ Auto-filled</span>
+          </div>
+          <input
+            type="url"
+            id="urlInput"
+            class="sketch-input mono-url"
+            placeholder="https://github.com/owner/repo"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="nameInput" class="field-label">Display Name *</label>
+          <input
+            type="text"
+            id="nameInput"
+            class="sketch-input"
+            placeholder="e.g. Awesome UI Components"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="descInput" class="field-label">Why is it useful? (Description)</label>
+          <textarea
+            id="descInput"
+            class="sketch-textarea"
+            placeholder="Quick notes revealed when you double-tap the banner..."
+          ></textarea>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Tag Sticker (Optional)</span>
+          <div class="tag-selector" id="modalTagSelector">
+            <button type="button" class="tag-option" data-tag="GitHub">GitHub</button>
+            <button type="button" class="tag-option" data-tag="Tool">Tool</button>
+            <button type="button" class="tag-option" data-tag="Design">Design</button>
+            <button type="button" class="tag-option" data-tag="Docs">Docs</button>
+            <button type="button" class="tag-option" data-tag="AI">AI</button>
+            <button type="button" class="tag-option" data-tag="Inspo">Inspo</button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="sketch-btn" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="sketch-btn btn-save-gem" id="saveBookmarkBtn">Save Gem ✓</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="sketch-toast" id="sketchToast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * MY SKETCHBOOK VAULT
+     * Single-file Personal Bookmark & GitHub Repo Manager
+     * Hand-Drawn UI + Smart GitHub Auto-Fill + Mobile/Desktop Double-Tap Drawer
+     */
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // STORAGE & SAMPLE DATA
+      // =========================================================================
+      const STORAGE_KEY = 'sketchbook_vault_bookmarks_v1';
+      const HINT_KEY = 'sketchbook_vault_hint_dismissed_v1';
+
+      const SAMPLE_BOOKMARKS = [
+        {
+          id: 'sample-1',
+          name: 'Excalidraw',
+          url: 'https://github.com/excalidraw/excalidraw',
+          description: 'Virtual whiteboard for sketching hand-drawn like diagrams. Collaborative and end-to-end encrypted.',
+          tag: 'GitHub',
+          createdAt: Date.now() - 3000
+        },
+        {
+          id: 'sample-2',
+          name: 'MDN Web Docs',
+          url: 'https://developer.mozilla.org',
+          description: 'Go-to reference for HTML, CSS, JavaScript APIs, and modern browser compatibility tables.',
+          tag: 'Docs',
+          createdAt: Date.now() - 2000
+        },
+        {
+          id: 'sample-3',
+          name: 'SVG Repo',
+          url: 'https://www.svgrepo.com',
+          description: '500,000+ open-licensed SVG vectors and hand-drawn icons ready to copy directly into HTML.',
+          tag: 'Design',
+          createdAt: Date.now() - 1000
+        }
+      ];
+
+      // =========================================================================
+      // APPLICATION STATE
+      // =========================================================================
+      let bookmarks = [];
+      let expandedIds = new Set();
+      let activeTagFilter = 'ALL';
+      let searchQuery = '';
+      let editingId = null;
+      let selectedModalTag = '';
+      let lastFetchedUrl = '';
+      let fetchDebounceTimer = null;
+      let toastTimer = null;
+
+      // =========================================================================
+      // DOM ELEMENTS
+      // =========================================================================
+      const vaultList = document.getElementById('vaultList');
+      const totalCountBadge = document.getElementById('totalCountBadge');
+      const tagFilterStrip = document.getElementById('tagFilterStrip');
+
+      const toggleSearchBtn = document.getElementById('toggleSearchBtn');
+      const searchDrawer = document.getElementById('searchDrawer');
+      const searchInput = document.getElementById('searchInput');
+
+      const hintBanner = document.getElementById('hintBanner');
+      const dismissHintBtn = document.getElementById('dismissHintBtn');
+
+      const openAddModalBtn = document.getElementById('openAddModalBtn');
+      const entryModalBackdrop = document.getElementById('entryModalBackdrop');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const cancelModalBtn = document.getElementById('cancelModalBtn');
+      const modalHeading = document.getElementById('modalHeading');
+      const bookmarkForm = document.getElementById('bookmarkForm');
+      const urlInput = document.getElementById('urlInput');
+      const nameInput = document.getElementById('nameInput');
+      const descInput = document.getElementById('descInput');
+      const autofillStatus = document.getElementById('autofillStatus');
+      const modalTagSelector = document.getElementById('modalTagSelector');
+      const saveBookmarkBtn = document.getElementById('saveBookmarkBtn');
+
+      const exportJsonBtn = document.getElementById('exportJsonBtn');
+      const importJsonBtn = document.getElementById('importJsonBtn');
+      const importFileInput = document.getElementById('importFileInput');
+      const sketchToast = document.getElementById('sketchToast');
+
+      // =========================================================================
+      // INITIALIZATION
+      // =========================================================================
+      function init() {
+        loadBookmarks();
+        loadHintState();
+        renderTagFilters();
+        renderVault();
+        bindEvents();
+      }
+
+      function loadBookmarks() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw === null) {
+            // First-ever visit: populate 3 helpful sample entries
+            bookmarks = [...SAMPLE_BOOKMARKS];
+            saveBookmarks();
+          } else {
+            bookmarks = JSON.parse(raw) || [];
+          }
+        } catch (err) {
+          console.error('Error reading bookmarks:', err);
+          bookmarks = [...SAMPLE_BOOKMARKS];
+        }
+      }
+
+      function saveBookmarks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(bookmarks));
+        } catch (err) {
+          console.error('Error saving bookmarks:', err);
+          showToast('Could not save to browser storage');
+        }
+      }
+
+      function loadHintState() {
+        try {
+          if (localStorage.getItem(HINT_KEY) === 'true') {
+            hintBanner.classList.add('hidden');
+          }
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // URL SANITIZATION & SMART AUTO-FILL (GITHUB API + DOMAIN EXTRACTION)
+      // =========================================================================
+      function sanitizeUrl(rawUrl) {
+        let cleaned = rawUrl.trim();
+        if (!cleaned) return '';
+        if (!/^https?:\/\//i.test(cleaned)) {
+          cleaned = 'https://' + cleaned;
+        }
+        return cleaned;
+      }
+
+      function getFaviconUrl(urlStr) {
+        try {
+          const parsed = new URL(urlStr);
+          return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(parsed.hostname)}&sz=64`;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function createFallbackFaviconSVG(urlStr) {
+        const isGitHub = /github\.com/i.test(urlStr);
+        if (isGitHub) {
+          return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>`;
+        }
+        return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1e1e24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"></path></svg>`;
+      }
+
+      function formatHostnameAsTitle(hostname) {
+        const cleanHost = hostname.replace(/^www\./i, '');
+        const base = cleanHost.split('.')[0] || cleanHost;
+        return base.charAt(0).toUpperCase() + base.slice(1);
+      }
+
+      async function handleSmartAutoFill(rawInput) {
+        const normalized = sanitizeUrl(rawInput);
+        if (!normalized || normalized === lastFetchedUrl) return;
+
+        let parsed;
+        try {
+          parsed = new URL(normalized);
+        } catch (e) {
+          return; // Incomplete URL while typing
+        }
+
+        lastFetchedUrl = normalized;
+
+        // Check if GitHub repository URL: github.com/{owner}/{repo}
+        const ghMatch = parsed.hostname.match(/^(?:www\.)?github\.com$/i)
+          ? parsed.pathname.match(/^\/([^\/]+)\/([^\/]+?)(?:\.git|\/.*)?$/)
+          : null;
+
+        if (ghMatch) {
+          const owner = ghMatch[1];
+          const repo = ghMatch[2];
+          // Exclude non-repo GitHub routes
+          const reserved = ['settings', 'notifications', 'explore', 'topics', 'trending', 'collections', 'events', 'sponsors', 'orgs', 'marketplace'];
+          if (!reserved.includes(owner.toLowerCase())) {
+            // Auto-select GitHub tag if none chosen yet
+            if (!selectedModalTag) {
+              setModalTag('GitHub');
+            }
+            if (!nameInput.value.trim()) {
+              nameInput.value = repo;
+              showAutofillBadge('✨ Repo detected');
+            }
+
+            // Fetch repository metadata from public GitHub API
+            try {
+              showAutofillBadge('⏳ Fetching GitHub info...');
+              const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+              if (res.ok) {
+                const data = await res.json();
+                if (!nameInput.value.trim() || nameInput.value.trim() === repo) {
+                  nameInput.value = data.name || repo;
+                }
+                if (!descInput.value.trim() && data.description) {
+                  descInput.value = data.description;
+                }
+                showAutofillBadge('✨ GitHub auto-filled');
+              } else {
+                showAutofillBadge('✨ Repo name filled');
+              }
+            } catch (err) {
+              // Graceful offline/rate-limit fallback
+              showAutofillBadge('✨ Repo name filled');
+            }
+            return;
+          }
+        }
+
+        // Standard website URL: suggest clean capitalized domain if Name is blank
+        if (!nameInput.value.trim() && parsed.hostname.includes('.')) {
+          nameInput.value = formatHostnameAsTitle(parsed.hostname);
+          showAutofillBadge('✨ Title suggested');
+        }
+      }
+
+      function showAutofillBadge(text) {
+        autofillStatus.textContent = text;
+        autofillStatus.classList.add('visible');
+      }
+
+      // =========================================================================
+      // RENDERING: TAG FILTERS & BOOKMARK BANNERS
+      // =========================================================================
+      function renderTagFilters() {
+        const usedTags = Array.from(new Set(bookmarks.map(b => b.tag).filter(Boolean)));
+        tagFilterStrip.innerHTML = '';
+
+        if (usedTags.length === 0) {
+          activeTagFilter = 'ALL';
+          return;
+        }
+
+        if (activeTagFilter !== 'ALL' && !usedTags.includes(activeTagFilter)) {
+          activeTagFilter = 'ALL';
+        }
+
+        const allPill = document.createElement('button');
+        allPill.type = 'button';
+        allPill.className = 'filter-pill' + (activeTagFilter === 'ALL' ? ' active' : '');
+        allPill.textContent = `All (${bookmarks.length})`;
+        allPill.addEventListener('click', () => {
+          activeTagFilter = 'ALL';
+          renderTagFilters();
+          renderVault();
+        });
+        tagFilterStrip.appendChild(allPill);
+
+        usedTags.forEach(tag => {
+          const count = bookmarks.filter(b => b.tag === tag).length;
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'filter-pill' + (activeTagFilter === tag ? ' active' : '');
+          pill.textContent = `${tag} (${count})`;
+          pill.addEventListener('click', () => {
+            activeTagFilter = activeTagFilter === tag ? 'ALL' : tag;
+            renderTagFilters();
+            renderVault();
+          });
+          tagFilterStrip.appendChild(pill);
+        });
+      }
+
+      function getFilteredBookmarks() {
+        return bookmarks.filter(item => {
+          const matchesTag = activeTagFilter === 'ALL' || item.tag === activeTagFilter;
+          if (!matchesTag) return false;
+
+          if (!searchQuery.trim()) return true;
+          const q = searchQuery.toLowerCase();
+          return (
+            item.name.toLowerCase().includes(q) ||
+            (item.description && item.description.toLowerCase().includes(q)) ||
+            item.url.toLowerCase().includes(q) ||
+            (item.tag && item.tag.toLowerCase().includes(q))
+          );
+        });
+      }
+
+      function renderVault() {
+        totalCountBadge.textContent = bookmarks.length;
+        const filtered = getFilteredBookmarks();
+        vaultList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          const emptyBox = document.createElement('div');
+          emptyBox.className = 'empty-sketch';
+          if (bookmarks.length === 0) {
+            emptyBox.innerHTML = `
+              <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1e1e24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+                <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+                <path d="M2 2l7.586 7.586"></path>
+              </svg>
+              <h3>Your sketchbook is blank!</h3>
+              <p>Tap the <strong>+</strong> button in the top-right corner to save a website or GitHub repo.</p>
+            `;
+          } else {
+            emptyBox.innerHTML = `
+              <h3>No matching gems found</h3>
+              <p>Try clearing your search or switching tag filters.</p>
+            `;
+          }
+          vaultList.appendChild(emptyBox);
+          return;
+        }
+
+        filtered.forEach(item => {
+          const isExpanded = expandedIds.has(item.id);
+          const entry = document.createElement('article');
+          entry.className = 'bookmark-entry' + (isExpanded ? ' expanded' : '');
+          entry.dataset.id = item.id;
+
+          // 1. Horizontal Banner
+          const banner = document.createElement('div');
+          banner.className = 'bookmark-banner';
+          banner.setAttribute('role', 'button');
+          banner.setAttribute('tabindex', '0');
+          banner.setAttribute('aria-expanded', String(isExpanded));
+          banner.title = 'Double-tap or double-click to view description';
+
+          // Left side: Favicon + Name + Optional Tag Sticker
+          const leftSide = document.createElement('div');
+          leftSide.className = 'banner-left';
+
+          const favFrame = document.createElement('div');
+          favFrame.className = 'favicon-frame';
+          const favImg = document.createElement('img');
+          favImg.src = getFaviconUrl(item.url);
+          favImg.alt = '';
+          favImg.loading = 'lazy';
+          favImg.onerror = () => {
+            favFrame.innerHTML = createFallbackFaviconSVG(item.url);
+          };
+          favFrame.appendChild(favImg);
+
+          const titleWrap = document.createElement('div');
+          titleWrap.className = 'banner-title-wrap';
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'banner-name';
+          nameEl.textContent = item.name;
+          titleWrap.appendChild(nameEl);
+
+          if (item.tag) {
+            const tagBadge = document.createElement('span');
+            tagBadge.className = `tag-sticker tag-${item.tag}`;
+            tagBadge.textContent = item.tag;
+            titleWrap.appendChild(tagBadge);
+          }
+
+          leftSide.appendChild(favFrame);
+          leftSide.appendChild(titleWrap);
+
+          // Right side: Direct Visit Button (target="_blank")
+          const visitBtn = document.createElement('a');
+          visitBtn.className = 'sketch-btn btn-visit';
+          visitBtn.href = item.url;
+          visitBtn.target = '_blank';
+          visitBtn.rel = 'noopener noreferrer';
+          visitBtn.innerHTML = `Visit <span aria-hidden="true">↗</span>`;
+
+          // Isolate Visit button so tapping/clicking it never triggers double-tap drawer
+          ['click', 'dblclick', 'touchend', 'pointerup'].forEach(evtName => {
+            visitBtn.addEventListener(evtName, e => e.stopPropagation());
+          });
+
+          banner.appendChild(leftSide);
+          banner.appendChild(visitBtn);
+
+          // Attach unified Desktop Double-Click & Mobile Fast Double-Tap handler
+          attachDoubleTapHandler(banner, () => toggleExpandEntry(item.id));
+
+          // Keyboard accessibility: Enter or Space on focused banner toggles description
+          banner.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleExpandEntry(item.id);
+            }
+          });
+
+          // 2. Expandable Description Drawer
+          const drawer = document.createElement('div');
+          drawer.className = 'description-drawer';
+
+          const descP = document.createElement('p');
+          descP.className = 'drawer-desc' + (item.description ? '' : ' empty-desc');
+          descP.textContent = item.description || 'No description scribbled down yet.';
+
+          const drawerFooter = document.createElement('div');
+          drawerFooter.className = 'drawer-footer';
+
+          const urlPreview = document.createElement('span');
+          urlPreview.className = 'drawer-url';
+          urlPreview.textContent = item.url;
+          urlPreview.title = item.url;
+
+          const controls = document.createElement('div');
+          controls.className = 'drawer-controls';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn-mini';
+          copyBtn.textContent = 'Copy URL';
+          copyBtn.addEventListener('click', () => copyToClipboard(item.url));
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn-mini';
+          editBtn.textContent = 'Edit';
+          editBtn.addEventListener('click', () => openModalForEdit(item));
+
+          const deleteBtn = document.createElement('button');
+          deleteBtn.type = 'button';
+          deleteBtn.className = 'btn-mini danger';
+          deleteBtn.textContent = 'Delete';
+          deleteBtn.addEventListener('click', () => deleteBookmark(item.id));
+
+          controls.appendChild(copyBtn);
+          controls.appendChild(editBtn);
+          controls.appendChild(deleteBtn);
+
+          drawerFooter.appendChild(urlPreview);
+          drawerFooter.appendChild(controls);
+
+          drawer.appendChild(descP);
+          drawer.appendChild(drawerFooter);
+
+          entry.appendChild(banner);
+          entry.appendChild(drawer);
+          vaultList.appendChild(entry);
+        });
+      }
+
+      /**
+       * Unified Double-Click (Desktop) & Fast Double-Tap (Mobile Touch) Handler
+       * Prevents touch zoom delays and ensures reliable response on phones & tablets.
+       */
+      function attachDoubleTapHandler(element, callback) {
+        let lastTapTime = 0;
+        let tapTimeout = null;
+
+        element.addEventListener('touchend', function (e) {
+          // Ignore if user was scrolling or touched the Visit button
+          if (e.target.closest('.btn-visit')) return;
+
+          const currentTime = Date.now();
+          const tapGap = currentTime - lastTapTime;
+
+          if (tapGap > 0 && tapGap < 320) {
+            e.preventDefault(); // Prevent ghost click & zoom
+            clearTimeout(tapTimeout);
+            lastTapTime = 0;
+            callback();
+          } else {
+            lastTapTime = currentTime;
+            tapTimeout = setTimeout(() => {
+              lastTapTime = 0;
+            }, 330);
+          }
+        }, { passive: false });
+
+        element.addEventListener('dblclick', function (e) {
+          if (e.target.closest('.btn-visit')) return;
+          e.preventDefault();
+          callback();
+        });
+      }
+
+      function toggleExpandEntry(id) {
+        if (expandedIds.has(id)) {
+          expandedIds.delete(id);
+        } else {
+          expandedIds.add(id);
+        }
+        renderVault();
+      }
+
+      // =========================================================================
+      // MODAL & CRUD OPERATIONS
+      // =========================================================================
+      function setModalTag(tag) {
+        selectedModalTag = tag;
+        modalTagSelector.querySelectorAll('.tag-option').forEach(btn => {
+          btn.classList.toggle('selected', btn.dataset.tag === tag);
+        });
+      }
+
+      function openModalForAdd() {
+        editingId = null;
+        lastFetchedUrl = '';
+        modalHeading.textContent = 'Jot Down a New Gem';
+        saveBookmarkBtn.textContent = 'Save Gem ✓';
+        bookmarkForm.reset();
+        autofillStatus.classList.remove('visible');
+        setModalTag('');
+        entryModalBackdrop.classList.add('open');
+        setTimeout(() => urlInput.focus(), 40);
+      }
+
+      function openModalForEdit(item) {
+        editingId = item.id;
+        lastFetchedUrl = item.url;
+        modalHeading.textContent = 'Edit Saved Gem';
+        saveBookmarkBtn.textContent = 'Update Gem ✓';
+        urlInput.value = item.url;
+        nameInput.value = item.name;
+        descInput.value = item.description || '';
+        autofillStatus.classList.remove('visible');
+        setModalTag(item.tag || '');
+        entryModalBackdrop.classList.add('open');
+        setTimeout(() => nameInput.focus(), 40);
+      }
+
+      function closeModal() {
+        entryModalBackdrop.classList.remove('open');
+        editingId = null;
+      }
+
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        const finalUrl = sanitizeUrl(urlInput.value);
+        if (!finalUrl) {
+          showToast('Please paste a valid website or repo URL');
+          urlInput.focus();
+          return;
+        }
+
+        try {
+          new URL(finalUrl);
+        } catch (err) {
+          showToast('Hmm, that URL looks incomplete');
+          urlInput.focus();
+          return;
+        }
+
+        let finalName = nameInput.value.trim();
+        if (!finalName) {
+          try {
+            finalName = formatHostnameAsTitle(new URL(finalUrl).hostname);
+          } catch (e) {
+            finalName = 'Saved Link';
+          }
+        }
+
+        const finalDesc = descInput.value.trim();
+
+        if (editingId) {
+          const target = bookmarks.find(b => b.id === editingId);
+          if (target) {
+            target.url = finalUrl;
+            target.name = finalName;
+            target.description = finalDesc;
+            target.tag = selectedModalTag;
+          }
+          showToast('Updated gem!');
+        } else {
+          const newEntry = {
+            id: 'gem-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+            name: finalName,
+            url: finalUrl,
+            description: finalDesc,
+            tag: selectedModalTag,
+            createdAt: Date.now()
+          };
+          bookmarks.unshift(newEntry);
+          showToast('Saved to your sketchbook!');
+        }
+
+        saveBookmarks();
+        renderTagFilters();
+        renderVault();
+        closeModal();
+      }
+
+      function deleteBookmark(id) {
+        bookmarks = bookmarks.filter(b => b.id !== id);
+        expandedIds.delete(id);
+        saveBookmarks();
+        renderTagFilters();
+        renderVault();
+        showToast('Removed from sketchbook');
+      }
+
+      // =========================================================================
+      // CLIPBOARD & JSON BACKUP / RESTORE
+      // =========================================================================
+      async function copyToClipboard(text) {
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (e) {}
+
+        if (!copied) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            copied = document.execCommand('copy');
+            document.body.removeChild(ta);
+          } catch (err) {}
+        }
+
+        showToast(copied ? 'Link copied to clipboard!' : 'Could not copy link');
+      }
+
+      function exportBookmarksJson() {
+        if (bookmarks.length === 0) {
+          showToast('Nothing to export yet!');
+          return;
+        }
+        const blob = new Blob([JSON.stringify(bookmarks, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `sketchbook-vault-${dateStr}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON downloaded!');
+      }
+
+      function importBookmarksJson(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            const imported = JSON.parse(e.target.result);
+            if (!Array.isArray(imported)) throw new Error('Invalid format');
+
+            const validItems = imported.filter(item => item && typeof item.url === 'string' && typeof item.name === 'string');
+            if (validItems.length === 0) {
+              showToast('No valid bookmarks found in file');
+              return;
+            }
+
+            // Merge without duplicating exact URLs
+            const existingUrls = new Set(bookmarks.map(b => b.url));
+            let addedCount = 0;
+            validItems.forEach(item => {
+              const cleanUrl = sanitizeUrl(item.url);
+              if (!existingUrls.has(cleanUrl)) {
+                bookmarks.unshift({
+                  id: item.id || ('gem-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+                  name: item.name.trim(),
+                  url: cleanUrl,
+                  description: (item.description || '').trim(),
+                  tag: item.tag || '',
+                  createdAt: item.createdAt || Date.now()
+                });
+                existingUrls.add(cleanUrl);
+                addedCount++;
+              }
+            });
+
+            saveBookmarks();
+            renderTagFilters();
+            renderVault();
+            showToast(`Imported ${addedCount} new gem${addedCount === 1 ? '' : 's'}!`);
+          } catch (err) {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // =========================================================================
+      // EVENT BINDINGS & KEYBOARD SHORTCUTS
+      // =========================================================================
+      function bindEvents() {
+        openAddModalBtn.addEventListener('click', openModalForAdd);
+        closeModalBtn.addEventListener('click', closeModal);
+        cancelModalBtn.addEventListener('click', closeModal);
+
+        // Close modal when clicking backdrop outside card
+        entryModalBackdrop.addEventListener('click', e => {
+          if (e.target === entryModalBackdrop) closeModal();
+        });
+
+        bookmarkForm.addEventListener('submit', handleFormSubmit);
+
+        // Smart URL Auto-Fill on paste or typing pause
+        urlInput.addEventListener('paste', () => {
+          setTimeout(() => handleSmartAutoFill(urlInput.value), 30);
+        });
+
+        urlInput.addEventListener('input', () => {
+          clearTimeout(fetchDebounceTimer);
+          fetchDebounceTimer = setTimeout(() => {
+            handleSmartAutoFill(urlInput.value);
+          }, 500);
+        });
+
+        // Tag option toggles in modal
+        modalTagSelector.querySelectorAll('.tag-option').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const clickedTag = btn.dataset.tag;
+            setModalTag(selectedModalTag === clickedTag ? '' : clickedTag);
+          });
+        });
+
+        // Search Drawer Toggle
+        toggleSearchBtn.addEventListener('click', () => {
+          const isOpen = searchDrawer.classList.toggle('open');
+          if (isOpen) {
+            searchInput.focus();
+          } else {
+            searchQuery = '';
+            searchInput.value = '';
+            renderVault();
+          }
+        });
+
+        searchInput.addEventListener('input', () => {
+          searchQuery = searchInput.value;
+          renderVault();
+        });
+
+        // Dismiss first-visit hint
+        dismissHintBtn.addEventListener('click', () => {
+          hintBanner.classList.add('hidden');
+          try {
+            localStorage.setItem(HINT_KEY, 'true');
+          } catch (e) {}
+        });
+
+        // Global keyboard shortcuts: '/' to search, 'Escape' to close modal/search
+        document.addEventListener('keydown', e => {
+          const isModalOpen = entryModalBackdrop.classList.contains('open');
+          const activeTag = document.activeElement ? document.activeElement.tagName : '';
+          const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+
+          if (e.key === 'Escape') {
+            if (isModalOpen) {
+              closeModal();
+            } else if (searchDrawer.classList.contains('open')) {
+              searchDrawer.classList.remove('open');
+              searchQuery = '';
+              searchInput.value = '';
+              renderVault();
+            }
+          } else if (e.key === '/' && !isModalOpen && !isTyping) {
+            e.preventDefault();
+            searchDrawer.classList.add('open');
+            searchInput.focus();
+          }
+        });
+
+        // Export / Import Backup
+        exportJsonBtn.addEventListener('click', exportBookmarksJson);
+        importJsonBtn.addEventListener('click', () => importFileInput.click());
+        importFileInput.addEventListener('change', e => {
+          if (e.target.files && e.target.files[0]) {
+            importBookmarksJson(e.target.files[0]);
+            e.target.value = '';
+          }
+        });
+      }
+
+      // =========================================================================
+      // TOAST FEEDBACK
+      // =========================================================================
+      function showToast(msg) {
+        if (toastTimer) clearTimeout(toastTimer);
+        sketchToast.textContent = msg;
+        sketchToast.classList.add('show');
+        toastTimer = setTimeout(() => {
+          sketchToast.classList.remove('show');
+        }, 2400);
+      }
+
+      // Start Application
+      init();
+    })();
+  </script>
+</body>
+</html>
